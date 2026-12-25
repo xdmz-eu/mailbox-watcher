@@ -89,8 +89,10 @@ configuration out of Git (`config.json` is ignored).
 ### Secrets
 
 Secrets are set directly on the function as Scaleway secret environment
-variables. They never pass through Git, GitHub or the Terraform state;
-Terraform ignores changes to them.
+variables. They never pass through Git or GitHub, and Terraform ignores changes
+to them. Their values are not written to the Terraform state, but the Scaleway
+provider stores their Argon2 hashes there when it refreshes the function. Use
+long, randomly generated passwords and keep the state bucket private.
 
 | Variable | Content |
 | --- | --- |
@@ -126,7 +128,8 @@ Done manually with an organization owner account, so the deployment key never
 needs IAM permissions.
 
 1. Create the project for the watcher.
-2. Create the Terraform state bucket in Object Storage and enable versioning.
+2. Create a private Terraform state bucket in Object Storage and enable
+   versioning.
 3. Create an IAM application `mailbox-watcher-deploy` with a policy scoped to
    this project: Serverless Functions full access, Object Storage access to
    the state bucket and Transactional Email domain management. No IAM and no
@@ -152,10 +155,15 @@ deployment branch policy limited to `main`, and add:
 | --- | --- | --- |
 | Secret | `SCW_ACCESS_KEY`, `SCW_SECRET_KEY` | Key of `mailbox-watcher-deploy`. |
 | Secret | `WATCHER_CONFIG` | Your private configuration JSON. |
-| Variable | `SCW_PROJECT_ID` | Project ID. |
+| Secret | `SCW_PROJECT_ID` | Project ID. |
 | Variable | `SCW_REGION` | Optional, default `fr-par`. |
-| Variable | `TF_STATE_BUCKET` | State bucket name. |
-| Variable | `TEM_DOMAIN` | Sender domain, or empty to manage TEM elsewhere. |
+| Secret | `TF_STATE_BUCKET` | State bucket name. |
+| Secret | `TEM_DOMAIN` | Sender domain, or empty to manage TEM elsewhere. |
+
+The logs of a public repository are public. GitHub masks secrets in logs but not
+variables, so the project ID, state bucket and sender domain are secrets too.
+Terraform additionally redacts the project ID, the sender domain and its DNS
+records. Generated resource IDs still appear in the logs.
 
 ### Security notes
 
@@ -172,5 +180,3 @@ deployment branch policy limited to `main`, and add:
 * Verify that the `scw function function update` call in
   `scripts/set-function-secret.sh` adds or updates a single secret without
   removing the others.
-* Pin GitHub Actions to commit SHAs.
-* Commit `terraform/.terraform.lock.hcl` after the first `terraform init`.

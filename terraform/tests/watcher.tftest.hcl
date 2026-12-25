@@ -66,6 +66,11 @@ run "tem_domain_enabled" {
   }
 
   assert {
+    condition     = issensitive(scaleway_tem_domain.sender[0].name)
+    error_message = "The sender domain must be redacted in plan output."
+  }
+
+  assert {
     condition     = length(scaleway_tem_domain.sender) == 1
     error_message = "TEM domain must be created when tem_domain is set."
   }

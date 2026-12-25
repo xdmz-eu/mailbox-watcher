@@ -15,7 +15,8 @@ output "schedule" {
 
 output "tem_dns_records" {
   description = "DNS records to publish for the TEM sender domain (null when TEM is not managed here)."
-  value = local.tem_domain == "" ? null : {
+  sensitive   = true
+  value = !local.manage_tem ? null : {
     domain = scaleway_tem_domain.sender[0].name
     spf    = scaleway_tem_domain.sender[0].spf_config
     dkim   = scaleway_tem_domain.sender[0].dkim_config

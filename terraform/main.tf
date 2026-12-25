@@ -8,6 +8,9 @@ locals {
   schedule   = "${var.schedule_minute} */${var.interval_hours} * * *"
   tem_domain = trimspace(var.tem_domain)
 
+  # Only whether a domain is set is public; count must not be sensitive.
+  manage_tem = nonsensitive(local.tem_domain != "")
+
   config_interval = try(jsondecode(var.watcher_config).interval_hours, 6)
 }
 
@@ -49,8 +52,8 @@ resource "scaleway_function" "watcher" {
   }
 
   # IMAP passwords and the TEM secret key are set out of band (see README and
-  # scripts/set-function-secret.sh) so they never pass through GitHub or the
-  # Terraform state.
+  # scripts/set-function-secret.sh) so they never pass through GitHub. On refresh
+  # the provider stores their Argon2 hashes, not their values, in the state.
   lifecycle {
     ignore_changes = [secret_environment_variables]
 
@@ -69,7 +72,7 @@ resource "scaleway_function_cron" "watcher" {
 }
 
 resource "scaleway_tem_domain" "sender" {
-  count = local.tem_domain == "" ? 0 : 1
+  count = local.manage_tem ? 1 : 0
 
   name       = local.tem_domain
   accept_tos = true

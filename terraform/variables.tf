@@ -1,6 +1,7 @@
 variable "project_id" {
   description = "Scaleway project ID that hosts the watcher (also used for TEM)."
   type        = string
+  sensitive   = true
 
   validation {
     condition     = can(regex("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", var.project_id))
@@ -84,5 +85,6 @@ variable "watcher_config" {
 variable "tem_domain" {
   description = "Sender domain to register in Transactional Email. Empty string skips TEM domain management."
   type        = string
+  sensitive   = true
   default     = ""
 }
