@@ -172,11 +172,3 @@ records. Generated resource IDs still appear in the logs.
   can deploy code that reads the function's secrets. Protect the repository
   accordingly: branch protection, signed commits, hardware-backed 2FA.
 * Use a dedicated, revocable IMAP password per watched mailbox.
-
-## Status and open points
-
-* Verify on the first deployment that code updates through Terraform keep the
-  secret environment variables set out of band.
-* Verify that the `scw function function update` call in
-  `scripts/set-function-secret.sh` adds or updates a single secret without
-  removing the others.
